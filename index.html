@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marias Pets | Banho e Tosa</title>
+<meta name="description" content="Banho e tosa para cães e gatos. Marque seu horário em 4 passos simples.">
+<style>
+:root{
+  --verde:#0d4f4b; --verde-claro:#e6f3ef; --amarelo:#ffc94a;
+  --texto:#17302e; --suave:#48605d; --borda:#7c9893; --erro:#a61b1b;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:112.5%;scroll-behavior:smooth}
+html.grande{font-size:137.5%}
+body{margin:0;font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--texto);line-height:1.55;background:#fff}
+h1,h2,h3{line-height:1.2;margin:0 0 .6rem;color:var(--verde)}
+h1{font-size:clamp(2rem,6vw,3.1rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+p{margin:0 0 1rem}
+a{color:var(--verde)}
+.area{max-width:1040px;margin:auto;padding:0 1.1rem}
+section{padding:3rem 0;scroll-margin-top:5rem}
+:focus-visible{outline:4px solid #1769e0;outline-offset:3px}
+.pular{position:absolute;left:-9999px}
+.pular:focus{left:1rem;top:1rem;background:#fff;padding:1rem;z-index:20}
+
+header{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--verde-claro);z-index:10}
+.topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.6rem;padding-bottom:.6rem}
+.marca{font-size:1.3rem;font-weight:800;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+nav a{padding:.6rem;font-weight:700}
+
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:3.3rem;padding:.7rem 1.5rem;border:2px solid var(--verde);border-radius:14px;font:inherit;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;background:#fff;color:var(--verde)}
+.botao.principal{background:var(--verde);color:#fff}
+.botao.destaque{background:var(--amarelo);border-color:var(--amarelo);color:#17302e;font-size:1.15rem}
+.botao:hover{filter:brightness(.94)}
+.botao.pequeno{min-height:2.8rem;padding:.3rem .9rem}
+
+.inicio{background:var(--verde);color:#fff}
+.inicio h1{color:#fff}
+.inicio .area{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center}
+.inicio p{font-size:1.15rem}
+.inicio a:not(.botao){color:#fff;font-weight:700}
+.inicio svg{width:100%;max-width:380px;margin:auto;display:block}
+
+.agendar{background:var(--verde-claro)}
+.caixa{background:#fff;border-radius:22px;padding:clamp(1.1rem,4vw,2.2rem);max-width:760px;margin:auto}
+progress{width:100%;height:14px;accent-color:var(--verde);margin-bottom:1.3rem}
+.passo-n{font-weight:700;color:var(--suave);margin-bottom:.3rem}
+fieldset{border:0;padding:0;margin:0 0 1.3rem;min-width:0}
+legend{padding:0;font-weight:800;margin-bottom:.6rem}
+.opcoes{display:grid;gap:.7rem}
+.dias{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))}
+.horas{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr))}
+.opcao{display:flex;align-items:center;gap:.8rem;min-height:3.6rem;padding:.7rem 1rem;border:2px solid var(--borda);border-radius:14px;cursor:pointer;background:#fff}
+.opcao:hover{background:var(--verde-claro)}
+.opcao:has(input:checked){border-color:var(--verde);background:var(--verde-claro);box-shadow:inset 0 0 0 2px var(--verde)}
+.opcao input{width:1.35rem;height:1.35rem;flex:none;accent-color:var(--verde);margin:0}
+.opcao span{flex:1}
+.opcao small{display:block;color:var(--suave);font-size:.9rem}
+.opcao b{white-space:nowrap}
+.dias .opcao,.horas .opcao{padding:.6rem;gap:.5rem}
+label.campo{display:block;font-weight:800;margin-bottom:1.1rem}
+.campo input{display:block;width:100%;min-height:3.4rem;margin-top:.3rem;padding:.6rem .9rem;font:inherit;border:2px solid var(--borda);border-radius:12px;color:inherit}
+.erro{color:var(--erro);font-weight:800}
+.erro:empty{display:none}
+.acoes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem}
+.acoes .principal{margin-left:auto}
+dl{margin:0 0 1.3rem}
+dl div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #c9d8d5}
+dt{color:var(--suave)}
+dd{margin:0;font-weight:800;text-align:right;overflow-wrap:anywhere}
+.fim{display:grid;gap:.8rem}
+
+.precos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem 2.5rem}
+.precos p{color:var(--suave);margin-bottom:.3rem}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+details{border-bottom:2px solid var(--verde-claro)}
+summary{padding:1rem 0;font-weight:800;cursor:pointer}
+footer{background:var(--verde);color:#fff;padding:1.8rem 0;text-align:center}
+footer p{margin:0}
+
+@media(max-width:720px){
+  .inicio .area,.duas{grid-template-columns:1fr}
+  .inicio svg{max-width:240px}
+  .inicio .botao,.acoes .botao{width:100%}
+  .acoes{flex-direction:column-reverse}
+  nav .link{display:none}
+  section{padding:2.2rem 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="pular" href="#agendar">Ir direto para o agendamento</a>
+
+<header>
+  <div class="area topo">
+    <a class="marca" href="#inicio">Marias Pets</a>
+    <nav aria-label="Menu principal">
+      <a class="link" href="#precos">Preços</a>
+      <a class="link" href="#local">Onde fica</a>
+      <button class="botao pequeno" id="letra" type="button" aria-pressed="false">Letra maior</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="inicio" id="inicio">
+  <div class="area">
+    <div>
+      <h1>Banho e tosa com calma e carinho</h1>
+      <p>Cuidamos de cães e gatos de todos os tamanhos. Escolha o dia e a hora em 4 passos, sem criar cadastro.</p>
+      <p><a class="botao destaque" href="#agendar">Marcar horário</a></p>
+      <p>Prefere ligar? <a href="tel:+5511954728033">(11) 95472-8033</a></p>
+    </div>
+    <svg viewBox="0 0 360 310" role="img" aria-label="Cachorro tomando banho em uma banheira com espuma">
+      <circle cx="180" cy="150" r="140" fill="#176660"/>
+      <ellipse cx="180" cy="190" rx="66" ry="75" fill="#e2a366"/>
+      <ellipse cx="117" cy="112" rx="23" ry="48" fill="#955b31" transform="rotate(18 117 112)"/>
+      <ellipse cx="243" cy="112" rx="23" ry="48" fill="#955b31" transform="rotate(-18 243 112)"/>
+      <circle cx="180" cy="110" r="63" fill="#efb77c"/>
+      <ellipse cx="180" cy="134" rx="33" ry="25" fill="#fff1df"/>
+      <circle cx="157" cy="103" r="7" fill="#17302e"/>
+      <circle cx="203" cy="103" r="7" fill="#17302e"/>
+      <ellipse cx="180" cy="123" rx="11" ry="8" fill="#17302e"/>
+      <path d="M165 138q15 16 30 0" fill="none" stroke="#17302e" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#fff">
+        <circle cx="162" cy="52" r="17"/><circle cx="184" cy="42" r="21"/><circle cx="205" cy="54" r="15"/>
+        <circle cx="86" cy="204" r="22"/><circle cx="118" cy="196" r="27"/><circle cx="154" cy="205" r="22"/>
+        <circle cx="188" cy="198" r="25"/><circle cx="224" cy="203" r="24"/><circle cx="262" cy="200" r="26"/>
+      </g>
+      <path d="M50 210h260l-22 72q-4 14-20 14H92q-16 0-20-14z" fill="#ffc94a"/>
+      <rect x="40" y="202" width="280" height="20" rx="10" fill="#ffdf8c"/>
+      <g fill="none" stroke="#fff" stroke-width="4"><circle cx="58" cy="110" r="13"/><circle cx="302" cy="84" r="17"/><circle cx="286" cy="140" r="8"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="agendar" id="agendar">
+  <div class="area">
+    <form class="caixa" id="form" novalidate>
+      <h2>Marque seu horário</h2>
+      <p class="passo-n" id="contador"></p>
+      <progress id="barra" max="5" value="1" aria-label="Progresso do agendamento"></progress>
+
+      <div class="passo">
+        <fieldset><legend><h3 tabindex="-1">Quem vem tomar banho?</h3></legend>
+          <div class="opcoes" id="pets"></div></fieldset>
+      </div>
+
+      <div class="passo" hidden>
+        <fieldset><legend><h3 tabindex="-1">Qual serviço você quer?</h3></legend>
+          <div class="opcoes" id="servicos"></div></fieldset>
+      </div>
+
+      <div class="passo" hidden>
+        <h3 tabindex="-1">Quando fica melhor para você?</h3>
+        <fieldset><legend>Escolha o dia</legend><div class="opcoes dias" id="dias"></div></fieldset>
+        <fieldset id="blocoHoras" hidden><legend>Escolha a hora</legend><div class="opcoes horas" id="horas"></div></fieldset>
+      </div>
+
+      <div class="passo" hidden>
+        <h3 tabindex="-1">Como podemos chamar vocês?</h3>
+        <label class="campo">Seu nome
+          <input name="nome" autocomplete="name" maxlength="60"></label>
+        <label class="campo">Nome do pet
+          <input name="nomePet" autocomplete="off" maxlength="40"></label>
+        <label class="campo">Seu telefone com DDD
+          <input name="fone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(00) 00000-0000"></label>
+      </div>
+
+      <div class="passo" hidden>
+        <h3 tabindex="-1">Confira e envie seu pedido</h3>
+        <dl id="resumo"></dl>
+        <p>Toque no botão abaixo e depois em <b>enviar</b> no WhatsApp. Nós respondemos confirmando o horário. O pagamento é feito na loja.</p>
+        <div class="fim">
+          <a class="botao destaque" id="zap" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+          <a class="botao" href="tel:+5511954728033">Prefiro ligar</a>
+        </div>
+        <br>
+      </div>
+
+      <p class="erro" id="erro" role="alert"></p>
+      <div class="acoes">
+        <button class="botao" type="button" id="voltar">Voltar</button>
+        <button class="botao principal" type="submit" id="avancar">Continuar</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="precos">
+  <div class="area">
+    <h2>Preços</h2>
+    <p>O valor depende do tamanho do pet. Não há taxa para agendar.</p>
+    <div class="precos" id="tabela"></div>
+  </div>
+</section>
+
+<section id="local" style="padding-top:0">
+  <div class="area duas">
+    <div>
+      <h2>Onde fica</h2>
+      <p><b>Rua das Patinhas, 123</b><br>Jardim Feliz, Cidade Exemplo<br>Em frente à Praça do Sol</p>
+      <p><b>Segunda a sexta:</b> 9h às 18h<br><b>Sábado:</b> 9h às 14h<br><b>Domingo:</b> fechado</p>
+      <p>Entrada sem degraus e vaga para estacionar na porta.</p>
+    </div>
+    <div>
+      <h2>Dúvidas comuns</h2>
+      <details><summary>Quanto tempo demora?</summary><p>O banho leva cerca de 1 hora. Com tosa, cerca de 2 horas. Avisamos quando o pet estiver pronto.</p></details>
+      <details><summary>Preciso levar alguma coisa?</summary><p>Só a carteira de vacinação. Toalhas e produtos são por nossa conta.</p></details>
+      <details><summary>Posso mudar ou cancelar?</summary><p>Pode, sem custo. Pedimos apenas que avise até 3 horas antes.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="area"><p><b>Marias Pets</b><br>Rua das Patinhas, 123 · (11) 95472-8033</p></div></footer>
+
+<script>
+// ====== EDITE AQUI ======
+const WHATSAPP = "5511954728033"; // 55 + DDD + número
+const PETS = [
+  {id:"p", nome:"Cachorro pequeno", info:"Até 10 kg"},
+  {id:"m", nome:"Cachorro médio",   info:"De 10 a 25 kg"},
+  {id:"g", nome:"Cachorro grande",  info:"Mais de 25 kg"},
+  {id:"c", nome:"Gato",             info:"Todos os tamanhos"}
+];
+const SERVICOS = [
+  {id:"banho",    nome:"Banho",             info:"Banho, secagem e escovação",        preco:{p:50,m:70,g:100,c:80}},
+  {id:"higienica",nome:"Banho e tosa higiênica", info:"Banho, unhas e tosa das áreas íntimas", preco:{p:70,m:95,g:130,c:105}},
+  {id:"completa", nome:"Banho e tosa completa",  info:"Banho, unhas e tosa do corpo todo",     preco:{p:95,m:125,g:170,c:140}}
+];
+const HORAS_SEMANA = [9,10,11,13,14,15,16];
+const HORAS_SABADO = [9,10,11,12];
+const DIAS_VISIVEIS = 8;
+// ========================
+
+const $ = id => document.getElementById(id);
+const form = $("form"), passos = [...document.querySelectorAll(".passo")];
+const valor = n => form.elements[n]?.value || "";
+const reais = v => "R$ " + v;
+let atual = 0;
+
+const opcao = (grupo, id, nome, info = "", preco = "", marcado = false) =>
+  `<label class="opcao"><input type="radio" name="${grupo}" value="${id}" ${marcado ? "checked" : ""}>
+   <span>${nome}${info ? `<small>${info}</small>` : ""}</span>${preco ? `<b>${preco}</b>` : ""}</label>`;
+
+function horasLivres(data){
+  const agora = new Date();
+  const lista = data.getDay() === 6 ? HORAS_SABADO : HORAS_SEMANA;
+  return data.toDateString() === agora.toDateString() ? lista.filter(h => h > agora.getHours()) : lista;
+}
+
+const dias = [];
+for (let i = 0; dias.length < DIAS_VISIVEIS; i++){
+  const h = new Date();
+  const d = new Date(h.getFullYear(), h.getMonth(), h.getDate() + i);
+  if (d.getDay() !== 0 && horasLivres(d).length) dias.push(d);
+}
+const dataTexto = (d, o) => d.toLocaleDateString("pt-BR", o);
+
+$("pets").innerHTML = PETS.map(p => opcao("pet", p.id, p.nome, p.info)).join("");
+$("dias").innerHTML = dias.map((d, i) => opcao("dia", i,
+  dataTexto(d, {weekday:"long"}).replace("-feira", ""), dataTexto(d, {day:"numeric", month:"short"}))).join("");
+$("tabela").innerHTML = SERVICOS.map(s => `<div><h3>${s.nome}</h3><p>${s.info}</p><dl>${
+  PETS.map(p => `<div><dt>${p.nome}</dt><dd>${reais(s.preco[p.id])}</dd></div>`).join("")}</dl></div>`).join("");
+
+form.addEventListener("change", e => {
+  $("erro").textContent = "";
+  if (e.target.name === "pet"){
+    const antes = valor("servico");
+    $("servicos").innerHTML = SERVICOS.map(s =>
+      opcao("servico", s.id, s.nome, s.info, reais(s.preco[valor("pet")]), s.id === antes)).join("");
+  }
+  if (e.target.name === "dia"){
+    const antes = valor("hora");
+    $("horas").innerHTML = horasLivres(dias[valor("dia")]).map(h =>
+      opcao("hora", h, h + "h", "", "", String(h) === antes)).join("");
+    $("blocoHoras").hidden = false;
+  }
+});
+
+function verificar(){
+  if (atual === 0 && !valor("pet")) return ["Toque em uma opção para escolher o seu pet.", "pet"];
+  if (atual === 1 && !valor("servico")) return ["Toque em um serviço para continuar.", "servico"];
+  if (atual === 2 && !valor("dia")) return ["Escolha um dia.", "dia"];
+  if (atual === 2 && !valor("hora")) return ["Agora escolha uma hora.", "hora"];
+  if (atual === 3){
+    if (!valor("nome").trim()) return ["Escreva o seu nome.", "nome"];
+    if (!valor("nomePet").trim()) return ["Escreva o nome do pet.", "nomePet"];
+    const n = valor("fone").replace(/\D/g, "").length;
+    if (n < 10 || n > 13) return ["Confira o telefone. Ele precisa ter o DDD e o número.", "fone"];
+  }
+}
+
+function montarResumo(){
+  const pet = PETS.find(p => p.id === valor("pet"));
+  const serv = SERVICOS.find(s => s.id === valor("servico"));
+  const linhas = [
+    ["Pet", `${valor("nomePet").trim()} (${pet.nome.toLowerCase()})`],
+    ["Serviço", serv.nome],
+    ["Dia", dataTexto(dias[valor("dia")], {weekday:"long", day:"numeric", month:"long"})],
+    ["Hora", valor("hora") + "h"],
+    ["Seu nome", valor("nome").trim()],
+    ["Telefone", valor("fone").trim()],
+    ["Valor", reais(serv.preco[pet.id])]
+  ];
+  $("resumo").replaceChildren(...linhas.map(([a, b]) => {
+    const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = a; dd.textContent = b; div.append(dt, dd); return div;
+  }));
+  const msg = "Olá! Quero marcar um horário:\n" + linhas.map(l => l.join(": ")).join("\n");
+  $("zap").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+
+function mostrar(n, focar = true){
+  atual = n;
+  passos.forEach((p, i) => p.hidden = i !== n);
+  $("contador").textContent = n < 4 ? `Passo ${n + 1} de 4` : "Última etapa: enviar";
+  $("barra").value = n + 1;
+  $("voltar").hidden = n === 0;
+  $("avancar").hidden = n === 4;
+  $("avancar").textContent = n === 3 ? "Conferir pedido" : "Continuar";
+  $("erro").textContent = "";
+  if (n === 4) montarResumo();
+  if (focar){
+    $("agendar").scrollIntoView();
+    passos[n].querySelector("h3").focus({preventScroll:true});
+  }
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (atual === 4) return;
+  const problema = verificar();
+  if (problema){
+    $("erro").textContent = problema[0];
+    form.querySelector(`[name="${problema[1]}"]`)?.focus();
+    return;
+  }
+  mostrar(atual + 1);
+});
+$("voltar").onclick = () => mostrar(atual - 1);
+$("letra").onclick = () => {
+  const grande = document.documentElement.classList.toggle("grande");
+  $("letra").setAttribute("aria-pressed", grande);
+  $("letra").textContent = grande ? "Letra normal" : "Letra maior";
+};
+form.reset();
+mostrar(0, false);
+</script>
+</body>
+</html>
